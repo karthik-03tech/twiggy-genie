@@ -23,6 +23,24 @@ export function normalize(a) {
     .replace(/^milk$/, "dairy")
     .replace(/^groundnut$/, "peanut");
 }
+export function validAddress(value, city) {
+  if (typeof value !== "string") return false;
+  const a = value.trim().replace(/\s+/g, " ");
+  if (a.length < 6 || a.length > 240 || !/[\p{L}]/u.test(a) || !/[ ,]/.test(a))
+    return false;
+  if (
+    /^(?:yes|no(?![. ]+\d)|cancel|confirm|address|change address|my address|place order|deliver here|my home|city centre|not now|skip|no thanks|current location|where am i|what is|show my|i don.t know)\b/i.test(
+      a,
+    ) ||
+    a.endsWith("?")
+  )
+    return false;
+  return (
+    !Object.keys(cities).some(
+      (c) => c !== city && new RegExp("\\b" + c + "\\b", "i").test(a),
+    ) && a.toLowerCase() !== city.toLowerCase() + " centre"
+  );
+}
 export function profile({
   city = "Bengaluru",
   diet = "veg",
@@ -55,10 +73,15 @@ export function profile({
       Math.abs(lng) <= 180,
     "Invalid location",
   );
+  address = address.trim();
+  check(
+    !address || validAddress(address, city),
+    "Enter a building or street and area in " + city + ".",
+  );
   return {
     city,
     diet,
-    address: address || city + " centre",
+    address,
     budget,
     lat,
     lng,
@@ -240,6 +263,10 @@ export function execute(s, name, a) {
       return c;
     }
     case "preview_order": {
+      check(
+        validAddress(p.address, p.city),
+        "Add a delivery address before checkout.",
+      );
       const c = cart(s);
       check(c.total > 0 && c.total <= p.budget, "Empty or over budget");
       const t = {
@@ -252,6 +279,10 @@ export function execute(s, name, a) {
       return { ...c, ...t, address: p.address };
     }
     case "place_order": {
+      check(
+        validAddress(p.address, p.city),
+        "Add a delivery address before checkout.",
+      );
       const t = s.ticket,
         c = cart(s);
       check(

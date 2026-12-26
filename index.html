@@ -394,9 +394,263 @@
           font-size: 12px;
         }
       }
+
+      #gate {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 100dvh;
+        background: white;
+      }
+      #story {
+        background: radial-gradient(circle at 45% 48%, #137254, #004d3d 80%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 32px;
+        padding: clamp(28px, 5vw, 84px);
+        overflow: hidden;
+      }
+      #story .row {
+        justify-content: flex-start;
+      }
+      #story strong span,
+      #story em {
+        color: #ffdc70;
+        font-style: normal;
+      }
+      #story h1 {
+        font-size: clamp(42px, 4.9vw, 78px);
+        letter-spacing: -0.055em;
+        line-height: 1.06;
+      }
+      #story p {
+        color: #d2efe6;
+        max-width: 400px;
+        margin-top: 20px;
+        font-size: 18px;
+      }
+      #story small {
+        color: #cae7da;
+      }
+      #mascot {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: clamp(165px, 17vw, 246px);
+        aspect-ratio: 1;
+        background: #b7eed5;
+        border-radius: 50%;
+        transform: rotate(-7deg);
+        margin: 0 0 38px 8%;
+      }
+      #mascot svg {
+        width: 91%;
+      }
+      #mascot:after {
+        content: "Genie";
+        position: absolute;
+        right: -18px;
+        bottom: 5px;
+        background: #ffdc70;
+        color: #003e32;
+        font-size: 18px;
+        font-weight: 800;
+        padding: 5px 20px;
+        border: 2px solid #003e32;
+        border-radius: 32px;
+        transform: rotate(15deg);
+      }
+      #access {
+        display: grid;
+        place-items: center;
+        padding: 40px 7%;
+      }
+      #auth {
+        width: min(100%, 400px);
+      }
+      #auth h2 {
+        font-size: 36px;
+        letter-spacing: -1.5px;
+        margin-bottom: 4px;
+      }
+      #auth label {
+        font-weight: 600;
+        margin: 18px 0;
+      }
+      #auth input,
+      #auth select {
+        margin-top: 6px;
+        font-weight: 400;
+        padding: 13px;
+        border-radius: 12px;
+      }
+      #auth button {
+        padding: 14px;
+        font-size: 16px;
+      }
+      #tabs {
+        display: flex;
+        padding: 4px;
+        border-radius: 14px;
+        background: #eff4f1;
+        margin: 26px 0;
+      }
+      #tabs button {
+        flex: 1;
+        background: transparent;
+        border: none;
+        padding: 9px 5px;
+      }
+      #tabs button[aria-pressed="true"] {
+        background: white;
+        color: #00674e;
+        box-shadow: 0 2px 5px #002c171a;
+      }
+      #authError,
+      #error {
+        color: #ab352c;
+        margin: 12px 0;
+        font-size: 14px;
+      }
+      #auth small {
+        display: block;
+        text-align: center;
+        margin-top: 18px;
+      }
+      #auth .row label {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+      }
+      #auth .row select {
+        width: 100%;
+      }
+      #auth input:focus,
+      #auth select:focus {
+        outline: 2px solid #008060;
+      }
+      #gate[hidden],
+      body.locked header,
+      body.locked main {
+        display: none;
+      }
+      @media (max-width: 800px) {
+        #gate {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr;
+        }
+        #story {
+          padding: 20px 6%;
+          flex-direction: row;
+          align-items: center;
+        }
+        #story p,
+        #story small,
+        #story h1,
+        #mascot:after {
+          display: none;
+        }
+        #mascot {
+          width: 72px;
+          margin: 0;
+        }
+        #access {
+          padding: 30px 6%;
+          align-items: start;
+        }
+        #story strong {
+          font-size: 24px;
+        }
+        #auth h2 {
+          font-size: 30px;
+        }
+      }
     </style>
   </head>
-  <body>
+  <body class="locked">
+    <section id="gate">
+      <div id="story">
+        <div class="row">
+          <div class="logo" data-icon="magic"></div>
+          <strong>Twiggy <span>Genie</span></strong>
+        </div>
+        <div>
+          <div id="mascot" aria-hidden="true"></div>
+          <h1>Your next meal,<br /><em>one chat away.</em></h1>
+          <p>Tell Genie what you like, what to avoid and how much to spend.</p>
+        </div>
+        <small
+          >6 cities &nbsp; · &nbsp; 120 restaurants &nbsp; · &nbsp; 3,000
+          dishes</small
+        >
+      </div>
+      <div id="access">
+        <form id="auth">
+          <h2 id="authTitle">Welcome back</h2>
+          <p id="subtitle">Sign in to see your cart and saved preferences.</p>
+          <div id="tabs">
+            <button type="button" id="loginTab" aria-pressed="true">
+              Sign in</button
+            ><button type="button" id="signupTab" aria-pressed="false">
+              Sign up
+            </button>
+          </div>
+          <label
+            >Email address<input
+              type="email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="username"
+              required
+          /></label>
+          <label
+            >Password<input
+              id="pass"
+              type="password"
+              name="password"
+              placeholder="At least 10 characters"
+              minlength="10"
+              maxlength="256"
+              autocomplete="current-password"
+              required
+          /></label>
+          <div id="extra" hidden>
+            <div class="row">
+              <label>City<select name="city" id="joinCity"></select></label
+              ><label>Diet<select name="diet" id="joinDiet"></select></label>
+            </div>
+            <label
+              >Delivery address (optional)<input
+                name="address"
+                placeholder="Building, street and area"
+                maxlength="240"
+                autocomplete="off"
+            /></label>
+            <label
+              >Allergens (optional)<input
+                name="allergens"
+                placeholder="Peanut, dairy, soy"
+            /></label>
+            <label
+              >Budget in ₹<input
+                name="budget"
+                type="number"
+                min="1"
+                value="500"
+                required
+            /></label>
+          </div>
+          <p role="alert" id="authError"></p>
+          <button id="submitAuth" class="green wide">Sign in</button>
+          <small
+            >Simulated orders only. Use a sample address and a unique demo
+            password.</small
+          >
+        </form>
+      </div>
+    </section>
     <header>
       <div class="row">
         <div class="logo" data-icon="magic"></div>
@@ -548,7 +802,10 @@
             <option>Hyderabad</option>
           </select></label
         ><label
-          >Address<input name="address" placeholder="Defaults to city centre"
+          >Address<input
+            name="address"
+            maxlength="240"
+            placeholder="Building, street and area"
         /></label>
         <div class="row">
           <label
@@ -567,25 +824,18 @@
             name="allergens"
             placeholder="peanut, dairy, soy" /></label
         ><small>peanut, tree nut, soy, egg, dairy, gluten, shellfish</small>
+        <p>
+          <small
+            >Changing diet, allergens, budget, city or coordinates resets your
+            cart. ETA uses the city centre unless you enter coordinates.</small
+          >
+        </p>
         <details>
           <summary>Delivery coordinates for ETA</summary>
           <label>Latitude<input name="lat" type="number" step="any" /></label
           ><label>Longitude<input name="lng" type="number" step="any" /></label>
         </details>
-        <button class="green wide">Save and reset cart</button>
-      </form>
-      <form id="auth">
-        <label>Email<input type="email" name="email" required /></label
-        ><label
-          >Password<input
-            type="password"
-            name="password"
-            minlength="10"
-            required /></label
-        ><button class="green wide">Sign in</button
-        ><button class="wide plain" name="signup" value="yes">
-          Create account with current preferences
-        </button>
+        <button class="green wide">Save preferences</button>
       </form>
       <p id="error"></p>
     </dialog>
@@ -627,7 +877,7 @@
               : icon(el.dataset.icon),
           ),
         );
-      let token = sessionStorage.token,
+      let token = sessionStorage.member ? sessionStorage.token : null,
         state,
         busy = false,
         speak = false,
@@ -657,6 +907,11 @@
           body: body ? JSON.stringify(body) : undefined,
           signal,
         });
+        if (r.status === 401 && token) {
+          sessionStorage.removeItem("token");
+          sessionStorage.removeItem("member");
+          location.reload();
+        }
         if (!r.ok) throw Error((await r.json()).error || "Please retry");
         return ["chat", "events"].includes(route) ? r : r.json();
       }
@@ -700,7 +955,13 @@
           "b",
           p.diet.toUpperCase() + " · ₹" + p.budget + " budget",
         );
-        make($("profile"), "div", p.address);
+        make($("profile"), "div", p.address || "Delivery address needed");
+        make(
+          $("profile"),
+          "button",
+          p.address ? "Change address" : "Add address",
+          "plain",
+        ).onclick = () => send("change address");
         if (p.allergens.length)
           make($("profile"), "div", "Avoiding " + p.allergens.join(", "));
         make($("profile"), "button", "Edit preferences", "plain").onclick =
@@ -776,25 +1037,38 @@
           }
         }
       }
+      const art = $("art").cloneNode(true);
+      art.removeAttribute("id");
+      $("mascot").append(art);
+      $("joinCity").innerHTML = $("settings").elements.city.innerHTML;
+      $("joinDiet").innerHTML = $("settings").elements.diet.innerHTML;
       async function start() {
-        if (!token) {
-          sessionStorage.token = token = (
-            await api("eval/token", {
-              diet: "veg",
-              city: "Bengaluru",
-              budget: 500,
-              allergens: [],
-            })
-          ).token;
+        if (!token) return;
+        const data = await api("state");
+        if (!data.member) {
+          sessionStorage.removeItem("member");
+          sessionStorage.removeItem("token");
+          token = null;
+          return;
         }
-        render(await api("state"));
+        render(data);
+        $("gate").hidden = true;
+        document.body.classList.remove("locked");
+        if (!data.profile.address) {
+          bubble(
+            "You’re ordering in " +
+              data.profile.city +
+              ". Choose Add delivery address to enter a sample street and area, or wait until checkout.",
+          );
+          const actions = make($("feed"), "div", "", "actions");
+          make(actions, "button", "Add delivery address", "green").onclick =
+            () => send("change address");
+          make(actions, "button", "Choose food first").onclick = () => {
+            $("reset").click();
+          };
+        }
       }
-      start().catch((e) => {
-        if (e.message === "Sign in again") {
-          sessionStorage.clear();
-          location.reload();
-        } else warn(e);
-      });
+      start().catch((e) => ($("authError").textContent = e.message));
       async function send(message) {
         if (!state || busy || !message.trim()) return;
         busy = true;
@@ -827,6 +1101,16 @@
             if (x.kind) {
               if (!count) log.remove();
               render(x);
+              if (x.kind === "address") {
+                $("prompt").placeholder = "Building, street and area";
+                $("prompt").focus();
+                const actions = make($("feed"), "div", "", "actions");
+                make(actions, "button", "Edit delivery details").onclick =
+                  settings;
+                make(actions, "button", "Cancel").onclick = () =>
+                  send("cancel");
+              } else
+                $("prompt").placeholder = "Ask for a meal or change your cart…";
               if (["preview", "again"].includes(x.kind)) {
                 const buttons = make($("feed"), "div", "", "actions");
                 make(
@@ -866,13 +1150,14 @@
         if (!busy) {
           $("feed").replaceChildren($("welcome"));
           $("welcome").hidden = false;
+          $("prompt").placeholder = "Ask for a meal or change your cart…";
           api("chat", { message: "no" }).catch(warn);
         }
       };
       function dialog(prefs) {
         $("error").textContent = "";
         $("settings").hidden = !prefs;
-        $("auth").hidden = prefs;
+
         $("heading").textContent = prefs ? "Food preferences" : "Welcome back";
         $("modal").showModal();
       }
@@ -903,30 +1188,66 @@
           render(await api("profile", p));
           $("modal").close();
           $("side").classList.remove("open");
-          $("reset").click();
+          $("feed").replaceChildren($("welcome"));
+          $("welcome").hidden = false;
+          $("prompt").placeholder = "Ask for a meal or change your cart…";
+          if (state.cart.items.length) send("review cart");
         } catch (e) {
           $("error").textContent = e.message;
         }
       };
       $("account").onclick = async () => {
-        if (sessionStorage.member) {
+        watch?.abort();
+        try {
           await api("logout", {});
-          sessionStorage.clear();
+        } finally {
+          sessionStorage.removeItem("member");
+          sessionStorage.removeItem("token");
           location.reload();
-        } else dialog(false);
+        }
       };
+      let signup = false;
+      function mode(create) {
+        signup = create;
+        $("authTitle").textContent = create
+          ? "Create your account"
+          : "Welcome back";
+        $("subtitle").textContent = create
+          ? "Set your preferences. You can add an address at checkout."
+          : "Sign in to see your cart and saved preferences.";
+        $("authError").textContent = "";
+        $("pass").autocomplete = create ? "new-password" : "current-password";
+        $("loginTab").setAttribute("aria-pressed", String(!create));
+        $("signupTab").setAttribute("aria-pressed", String(create));
+        $("extra").hidden = !create;
+        $("extra")
+          .querySelectorAll("input,select")
+          .forEach((el) => (el.disabled = !create));
+        $("submitAuth").textContent = create ? "Create account" : "Sign in";
+      }
+      $("signupTab").onclick = () => mode(true);
+      $("loginTab").onclick = () => mode(false);
+      mode(false);
       $("auth").onsubmit = async (e) => {
         e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target));
+        if (signup) {
+          data.budget = Number(data.budget);
+          data.allergens = data.allergens
+            .split(",")
+            .map((x) => x.trim())
+            .filter(Boolean);
+        }
+        $("submitAuth").disabled = true;
+        $("authError").textContent = "";
         try {
-          const r = await api(
-            e.submitter.value === "yes" ? "signup" : "login",
-            { ...state.profile, ...Object.fromEntries(new FormData(e.target)) },
-          );
+          const r = await api(signup ? "signup" : "login", data);
           sessionStorage.token = r.token;
           sessionStorage.member = "1";
           location.reload();
         } catch (e) {
-          $("error").textContent = e.message;
+          $("authError").textContent = e.message;
+          $("submitAuth").disabled = false;
         }
       };
       const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;

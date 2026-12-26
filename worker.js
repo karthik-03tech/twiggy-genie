@@ -51,7 +51,8 @@ const json = (data, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 async function handle(req, { DB }) {
   // Allow installations under a path prefix as well as the domain root.
-  const route = new URL(req.url).pathname.replace(/^\/genie(?=\/|$)/, "") || "/";
+  const route =
+    new URL(req.url).pathname.replace(/^\/genie(?=\/|$)/, "") || "/";
   const path = route.replace(/^\/api\/mcp$/, "/mcp");
   if (path === "/")
     return new Response(html, {
@@ -104,6 +105,8 @@ async function handle(req, { DB }) {
     } else {
       const id = uuid(),
         state = { p: profile(b), lines: {}, orders: [] };
+      if (guest && !state.p.address)
+        state.p.address = "Demo address, " + state.p.city;
       const result = await sql(
         "INSERT OR IGNORE INTO accounts (id,email,password,token,expires,state) VALUES (?,?,?,?,?,?)",
         id,
@@ -122,7 +125,7 @@ async function handle(req, { DB }) {
   const key = await digest(auth.replace(/^Bearer /i, ""));
   async function read() {
     return sql(
-      "SELECT id,state,revision FROM accounts WHERE token=? AND expires>?",
+      "SELECT id,state,revision,email FROM accounts WHERE token=? AND expires>?",
       key,
       Date.now(),
     ).first();
@@ -130,9 +133,15 @@ async function handle(req, { DB }) {
   const row = auth && (await read());
   if (!row) return json({ error: "Sign in again" }, 401);
   const s = JSON.parse(row.state);
+  // Older accounts used a synthetic city-centre label. Never treat it as a delivery address.
+  if (s.p.address === s.p.city + " centre") {
+    s.p.address = row.email ? "" : "Demo address, " + s.p.city;
+    s.ticket = s.pending = null;
+  }
   function summary() {
     return {
       profile: s.p,
+      member: !!row.email,
       cart: cart(s),
       order: s.orders[0]
         ? { ...s.orders[0], status: status(s.orders[0]) }
@@ -168,10 +177,22 @@ async function handle(req, { DB }) {
     ).run();
     return json({ ok: true });
   } else if (path === "/api/profile") {
-    s.p = profile(b);
-    s.lines = {};
+    const next = profile(b);
+    const addressOnly = [
+      "city",
+      "diet",
+      "budget",
+      "allergens",
+      "lat",
+      "lng",
+    ].every((k) => JSON.stringify(next[k]) === JSON.stringify(s.p[k]));
+    s.p = next;
+    if (!addressOnly) {
+      s.lines = {};
+      s.filters = {};
+    }
+    s.awaitingAddress = false;
     s.pending = s.ticket = null;
-    s.filters = {};
     result = summary();
   } else if (path === "/mcp") result = rpc(s, b);
   else if (path === "/api/chat") {

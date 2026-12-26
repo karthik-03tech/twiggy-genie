@@ -8,6 +8,10 @@
 4. One SQLite/D1 accounts row holds identity, hashed session and a versioned JSON aggregate containing profile, cart, pending dialogue, preview and up to 50 recent orders. Parameterized statements isolate account data. A conditional write checks the prior revision. A competing write receives HTTP 409. The order, ticket consumption and cart reset commit together. local.js adapts Node SQLite to the Worker query interface.
 5. Chat streams actual trace entries, then chunks of the computed reply and final cart state. Execution finishes before streaming. A separate SSE feed polls persisted order data every two seconds and emits changes. State derives from creation time at 15-second intervals, reaching delivery after one minute even after restarts. Cancellation is terminal.
 
+## Delivery address
+
+The browser requires email registration or login. Only POST /api/eval/token creates a simulated address when the request omits it. A registered account can browse with an empty address. The chat planner stores a pending address question, checks the reply and returns a new preview. It never treats the address itself as approval. Both preview and placement independently require an address. Address changes revoke tickets and leave past orders untouched. Validation is syntactic and can detect conflicting supported city names. It cannot verify that the address exists.
+
 ## Why the confirmation ID lives in code
 
 The server creates a random single-use UUID and stores the serialized profile and priced cart snapshots for five minutes. A fresh preview replaces earlier tickets. Mutations invalidate them. Checkout recomputes availability, eligibility, quantity, price and budget, matches the snapshot and ticket, then uses the conditional write. Chat asks a second question above ₹2,000. External clients attest to that extra approval with confirm_high_value. The API cannot prove what an independent assistant displayed to its human. A production payment system would need a trusted approval UI.

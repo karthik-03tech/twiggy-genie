@@ -1,5 +1,5 @@
 import { rpc } from "./mcp.js";
-import { restaurants } from "./commerce.js";
+import { restaurants, validAddress, cities } from "./commerce.js";
 const words = [
   "zero",
   "one",
@@ -31,7 +31,19 @@ export function chat(s, input) {
     if (result.isError) throw Error(result.content[0].text);
     return result.structuredContent;
   }
+  function requestAddress() {
+    s.pending = s.ticket = null;
+    s.awaitingAddress = true;
+    return [
+      "address",
+      "Where should I deliver in " +
+        s.p.city +
+        "? Enter a building or street and area, for example “12 Lake Road, Central Park”. Use a sample address for this simulation.",
+    ];
+  }
   function preview() {
+    if (!validAddress(s.p.address, s.p.city)) return requestAddress();
+    s.awaitingAddress = false;
     const c = use("preview_order");
     s.pending = { id: c.confirmation_id, high: c.requires_second_confirmation };
     return [
@@ -59,6 +71,70 @@ export function chat(s, input) {
       .replace(/jaldi/g, "quick")
       .replace(/\bdo (plate|dosa|biryani)/g, "two $1")
       .replace(/(\d+)\s*(?:ke andar|se kam)/g, "under $1");
+    const raw = input.trim();
+    const direct = raw.match(
+      /^(?:(?:(?:set|change|update|save|add|edit)\s+)?(?:my\s+)?(?:delivery\s+)?address\s*(?:is\b|to\b|:|=)|(?:please\s+)?deliver\s+(?:it\s+)?to\b)\s*(.+)$/i,
+    );
+    const asking =
+      /\b(address|adress|delivery location|where (?:will|do) you deliver|where is my delivery going)\b/.test(
+        t,
+      ) || /^(?:deliver to|change location|location)$/.test(t);
+    if (!direct && asking) {
+      if (
+        !s.p.address ||
+        /\b(change|update|new|edit|add|set|enter|ask|save|different|remove)\b/.test(
+          t,
+        )
+      )
+        return requestAddress();
+      return [
+        "location",
+        "Your delivery address is " +
+          s.p.address +
+          " in " +
+          s.p.city +
+          ". Say “change address” to update it.",
+      ];
+    }
+    if (
+      s.awaitingAddress &&
+      /^(cancel|stop|skip|no|not now|never mind|nevermind)$/.test(t)
+    ) {
+      s.awaitingAddress = false;
+      return ["stopped", "Address unchanged. Your cart is saved."];
+    }
+    if (direct || s.awaitingAddress) {
+      const address = (direct?.[1] || raw).trim();
+      if (
+        !direct &&
+        /^(?:clear cart|empty cart|track order|cancel order|make it |order |add |swap )/i.test(
+          t,
+        )
+      ) {
+        s.awaitingAddress = false;
+        return respond();
+      }
+      if (
+        !validAddress(address, s.p.city) ||
+        /^(yes|ok|confirm|order|make it|review cart|checkout|track order|clear cart|place order|cancel order|show cart)\b/i.test(
+          address,
+        )
+      )
+        return requestAddress();
+      s.p.address = address;
+      [s.p.lat, s.p.lng] = cities[s.p.city];
+      s.pending = s.ticket = null;
+      s.awaitingAddress = false;
+      if (Object.keys(s.lines).length) return preview();
+      return [
+        "location",
+        "Saved " +
+          address +
+          " in " +
+          s.p.city +
+          ". What would you like to eat?",
+      ];
+    }
     if (/^(yes|yes please|confirm|place it|haan|ha|ok)$/.test(t)) {
       const q = s.pending;
       if (!q) return ["clarify", "Which meal would you like to review first?"];

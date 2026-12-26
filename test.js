@@ -5,7 +5,7 @@ import { call } from "./mcp.js";
 import { chat } from "./agent.js";
 import dishes from "./data/dishes.json" with { type: "json" };
 const user = (opts = {}) => ({
-  p: profile({ budget: 10000, ...opts }),
+  p: profile({ budget: 10000, address: "12 Lake Road, Central Park", ...opts }),
   lines: {},
   orders: [],
 });
@@ -31,7 +31,7 @@ test("reject absent, expired, other account, superseded, changed and replayed ti
   add(s);
   assert.throws(() => buy(s, id));
   id = preview(s);
-  s.p.address = "Different";
+  s.p.address = "15 Lake Road, Central Park";
   assert.throws(() => buy(s, id));
   id = preview(s);
   let o = buy(s, id);
@@ -159,4 +159,68 @@ test("injection-bearing restaurant descriptions never reach a tool response", ()
     assert.equal(data.restaurant.id, r.id);
     assert.equal(data.restaurant.description, undefined);
   }
+});
+test("checkout waits for an address and a separate yes", () => {
+  const s = user({ address: "" });
+  assert.equal(chat(s, "spicy under 300").kind, "address");
+  assert.equal(s.ticket, null);
+  assert.throws(() => preview(s), /address/);
+  for (const t of [
+    "yes",
+    "place order",
+    "   ",
+    "123",
+    "12 Road, Mumbai",
+    "no thanks",
+  ]) {
+    assert.equal(chat(s, t).kind, "address");
+    assert.equal(s.orders.length, 0);
+  }
+  assert.equal(chat(s, "22 Park Road, Indiranagar").kind, "preview");
+  assert.equal(s.orders.length, 0);
+  assert.equal(chat(s, "yes").kind, "placed");
+  assert.equal(s.orders[0].address, "22 Park Road, Indiranagar");
+});
+test("address edits keep the cart, replace approval and preserve order history", () => {
+  const s = user();
+  add(s);
+  const first = preview(s);
+  assert.equal(chat(s, "change my delivery address").kind, "address");
+  assert.throws(() => buy(s, first));
+  assert.equal(
+    chat(s, "My address is 45 River Street, East End").kind,
+    "preview",
+  );
+  assert.equal(cart(s).total, 343);
+  assert.equal(chat(s, "yes").kind, "placed");
+  assert.equal(
+    chat(s, "deliver to 71 Valley View, North Road").kind,
+    "location",
+  );
+  assert.equal(s.orders[0].address, "45 River Street, East End");
+  assert.match(chat(s, "what is my address?").message, /71 Valley View/);
+});
+test("can ask, cancel or provide an address without a cart", () => {
+  const s = user({ address: "" });
+  assert.equal(chat(s, "address?").kind, "address");
+  assert.equal(chat(s, "cancel").kind, "stopped");
+  assert.equal(
+    chat(s, "set address to 42 Park Road, Bengaluru").kind,
+    "location",
+  );
+  assert.equal(chat(s, "change address").kind, "address");
+  assert.equal(chat(s, "no").kind, "stopped");
+  assert.equal(s.p.address, "42 Park Road, Bengaluru");
+});
+
+test("Indian house numbers and cart changes work during address entry", () => {
+  const s = user({ address: "" });
+  add(s);
+  chat(s, "review cart");
+  assert.equal(chat(s, "clear cart").kind, "cleared");
+  assert.equal(cart(s).total, 0);
+  assert.equal(
+    chat(s, "My address is No. 42, MG Road, Bengaluru").kind,
+    "location",
+  );
 });
