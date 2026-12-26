@@ -1,7 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
-import "./build.js";
+// Docker ships a prebuilt bundle. Local development builds from source.
+if (process.env.TWIGGY_PREBUILT !== "1") await import("./build.js");
 const { default: worker } = await import("./dist/server/index.js");
 const db = new DatabaseSync(process.env.DB_FILE || "twiggy.sqlite");
 db.exec(
