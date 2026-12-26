@@ -1,0 +1,17 @@
+{
+  "name": "twiggy-genie",
+  "type": "module",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.js",
+    "start": "node local.js",
+    "test": "node --test test.js",
+    "eval": "node eval.js",
+    "dev": "node local.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "prettier": "3.6.2"
+  }
+}
