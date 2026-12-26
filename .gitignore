@@ -4,3 +4,4 @@ dist/
 .env*
 .wrangler/
 wrangler.local.json
+!.env.example

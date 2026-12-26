@@ -2,15 +2,35 @@
 
 A six-city food-ordering simulator with one commerce service, eight MCP tools and a streaming chat client. All transactions are simulated. No payment, real delivery or LLM key is involved.
 
-[Open the public demo](https://twiggy-genie-kv27.bountifulchip32.chatgpt.site/genie) · [Architecture](ARCHITECTURE.md) · [Evaluation transcript](results.json)
+[Open the public demo](https://twiggy-genie-1fvk.onrender.com) · [Architecture](ARCHITECTURE.md) · [Evaluation transcript](results.json)
 
-**Public base URL** — https://twiggy-genie-kv27.bountifulchip32.chatgpt.site/genie
+**Public base URL** — https://twiggy-genie-1fvk.onrender.com
 
-Append `/api/eval/token` and `/mcp` to this complete base. Preserve the /genie prefix. The host reserves the domain-root /mcp for its own OAuth. Clients which discard the base path need the standalone deployment described below. Both routes are also available directly on the root of the standalone Node server.
+Use `POST /api/eval/token` and Streamable HTTP `POST /mcp` on this origin. The free Render service can take about a minute to wake up. Its local SQLite data can disappear after sleep, restart or redeployment. Create a fresh test account or token if a previous session expires.
+
+## Test logins
+
+Select **Sign up**. Choose a unique email such as `review-<unique-id>@example.invalid` and generate a disposable password of at least 10 characters. Choose Bengaluru, Vegetarian, peanut allergy and ₹500. Leave the address blank. Sign out and use those same credentials to test **Sign in**. There is no shared password. Automated clients use the token endpoint below.
+
+## Feature status
+
+| Area | Status |
+| --- | --- |
+| Sign-in, profile, address, cart and simulated checkout | Tested on Render |
+| Eight bearer-authenticated tools at /mcp | Verified with the Python MCP client |
+| Chat, follow-up edits, second approval above ₹2,000 and order tracking | Tested end to end |
+| Sample tasks | 35 of 40 passed on Render, 0 measured constraint violations, 3.325 mean calls, 659 ms mean task time, zero model spend |
+| Spoken input and replies | Browser support and microphone permission required |
+| Language and memory | Rule-based English and limited Hinglish, last non-cancelled order |
+| Limitations | No real payments, address geocoding, group carts or weather integration |
+
+## AI usage log
+
+On 26 December 2026, ChatGPT Codex generated the initial application, including the commerce logic, MCP transport, chat planner, interface, tests and documentation. It ran the supplied intents, corrected dish matching, implemented address collection, fixed Docker startup permissions and tested the live deployment. The project owner connected GitHub and configured the Render deployment. Runtime chat uses deterministic rules. No external LLM requests are made by the app.
 
 ## Run locally
 
-Use Node.js 24 and npm. From this folder run
+Use Node.js 24 and npm. Optional environment settings are in [.env.example](.env.example). No secrets are required. To load a local copy named .env, run `node --env-file=.env local.js` instead of npm start. From this folder run
 
 ```sh
 npm ci
@@ -68,7 +88,7 @@ node integration.js
 python client.py
 npm run eval
 # Hosted smoke test using the official Python MCP client
-python client.py https://twiggy-genie-kv27.bountifulchip32.chatgpt.site/genie
+python client.py https://twiggy-genie-1fvk.onrender.com
 ```
 
 The smoke test uses all eight tools, tries missing and replayed confirmations, and cancels its simulated order. The integration test checks login rotation, isolation, concurrent checkout, SSE, cancellation and logout.

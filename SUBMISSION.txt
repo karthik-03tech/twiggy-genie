@@ -3,5 +3,4 @@ The commerce service enforces diet, allergens, budget, kitchen availability and 
 The streaming web app shows tool calls, remembers recent orders and supports voice input, read-aloud and basic Hinglish.
 
 Repository: https://github.com/karthik-03tech/twiggy-genie
-Live base: https://twiggy-genie-kv27.bountifulchip32.chatgpt.site/genie
-Use the full base including /genie. The domain root reserves /mcp for host OAuth.
+Live base: https://twiggy-genie-1fvk.onrender.com

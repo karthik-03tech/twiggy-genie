@@ -1,5 +1,31 @@
 # Architecture and walkthrough
 
+## Component diagram
+
+```mermaid
+flowchart TD
+  Browser["Genie browser"] -->|Chat and profile| API["HTTP API and bearer authentication"]
+  Client["External assistant"] -->|POST /mcp| API
+  API -->|Chat| Planner["Rule-based planner"]
+  API -->|JSON-RPC| Tools["MCP tool dispatcher"]
+  Planner -->|tools/call| Tools
+  Tools --> Commerce["Commerce checks and order simulator"]
+  Commerce --> Catalog["Restaurant and dish JSON"]
+  API -->|Read and conditional write| DB["SQLite or D1"]
+  API -->|SSE replies and status| Browser
+```
+
+## Data model and trade-offs
+
+| Record | Fields and relationships |
+| --- | --- |
+| Account | UUID primary key, unique email, salted password hash, unique token digest, expiry, revision and state JSON |
+| Account state | One profile, dish ID to quantity map, dialogue state, confirmation snapshot and recent order snapshots |
+| Restaurant and dish | Restaurant ID links each dish to a single kitchen. Catalogue files are read-only. |
+| Order | Per-account order UUID, item and price snapshots, destination, creation timestamp and cancellation flag |
+
+A single conditional account write keeps cart clearing and order creation atomic. It rewrites the account JSON on each mutation and limits history to 50 orders. A larger deployment would benefit from separate indexed order records. The in-process planner avoids a network round trip and model costs but recognizes fewer phrasings. Elapsed time drives simulated status without a background job. In-memory catalogue lookup favors simple deployment at this dataset size over live menu updates.
+
 ## Request path
 
 1. A browser or external client gets an opaque bearer token. worker.js hashes it, loads one account and checks expiry. Each login rotates the token. Guest accounts have no password. Registered passwords use PBKDF2-SHA256 with a random account UUID salt and 100,000 iterations.
